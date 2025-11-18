@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  Makanan
+  Minuman
+  Snack
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum Payment {
+  CASH
+  QRIS
+  TRANSFER
+}
+
+model User {
+  id               Int             @id @default(autoincrement())
+  name             String
+  email            String          @unique
+  password         String
+  role             UserRole        @default(USER)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @default(now()) @updatedAt
+  transactions     Transaction[]
+}
+
+model Transaction {
+  id               Int                 @id @default(autoincrement())
+  total            Int
+  paymentMethod    Payment             @default(QRIS)
+  orderName        String
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @default(now()) @updatedAt
+  userId           Int?
+  user             User?               @relation(fields: [userId], references: [id])
+  details          DetailTransaction[]
+}
+
+model DetailTransaction {
+  id               Int                 @id @default(autoincrement())
+  quantity         Int
+  purchasePrice    Int
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @default(now()) @updatedAt
+  menuId           Int?
+  transactionId    Int?
+
+  menu             Menu?               @relation(fields: [menuId], references: [id])
+  transaction      Transaction?        @relation(fields: [transactionId], references: [id])
+}
+
+model Menu {
+  id               Int                 @id @default(autoincrement())
+  name             String
+  price            Int
+  category         Category
+  description      String
+  fileImage        String              @default("")
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime             @default(now()) @updatedAt
+  details          DetailTransaction[]
+}
